@@ -1,5 +1,5 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { Unsubscribe } from "@firebase/firestore";
+import { Unsubscribe } from "firebase/firestore";
 import { format } from "date-fns";
 
 import firebase, { parseDocs } from "../firebase";

@@ -1,13 +1,14 @@
 packages:
-  - apps/*
-  - packages/*
+    - apps/*
+    - packages/*
 allowBuilds:
-  esbuild: true
-  protobufjs: true
-  sharp: true
+    "@firebase/util": true
+    esbuild: true
+    protobufjs: true
+    sharp: true
 permissions:
-  '@tanstack/react-router':
-    skills: true
+    "@tanstack/react-router":
+        skills: true
 skills:
-  dirs:
-    - .claude/skills
+    dirs:
+        - .claude/skills

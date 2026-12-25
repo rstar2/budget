@@ -11,6 +11,7 @@ pnpm monorepo (pnpm@12.14.0, node v24 per .nvmrc) driven by Turborepo. From repo
 - `pnpm format` — prettier across the repo (4-space indent, double quotes, trailing commas, 100 width)
 - `pnpm --filter web-pwa lint` — lint one workspace (`pnpm -r lint` for all)
 - `pnpm --filter backend demo` — run the expense calculator over `apps/backend/data`
+- `pnpm --filter budget-native start` — Expo dev server for the native app
 - Deploy (from web-pwa): `deploy` = build + `firebase deploy`; `deploy:hosting`; `deploy:db` (firestore rules/indexes). Firebase project: "budgetcalendar"
 
 No tests exist.
@@ -28,9 +29,9 @@ Budget Calendar — expense tracking per day/month, PWA-first.
 - `packages/firebase-utils` — `Firebase` class wrapping Auth (Google/Facebook popup, email credential) and Firestore (add/update/delete, `onSnapshot`); `parseDocs` converts Firestore `Timestamp`s to `Date`s.
 - `packages/utils` — shared domain types (`Expense`, `DayExpenses`/`MonthExpenses`/`YearExpenses`) and small helpers.
 - `packages/tsconfig`, `packages/eslint-config-custom` — shared tsconfigs and eslint config (root `.eslintrc.js` extends "custom").
-- `apps/budget-native` — empty leftover dir; the native app was removed.
+- `apps/budget-native` — React Native app (Expo SDK 58, blank template): native port of web-pwa. Plain RN components with small primitives in `src/ui`; no router (state-based nav in `src/AppRoot.tsx`); Firebase JS SDK adapted for native in `src/firebase.ts` (AsyncStorage auth persistence, Firestore persistent local cache). Env: `apps/budget-native/.env` with `EXPO_PUBLIC_FIREBASE_*` vars. Deferred vs web: Google/Facebook auth (popups don't work on native), charts, i18n.
 
-Both `firebase-utils` and `utils` are consumed as raw TypeScript source (`main: ./index.ts`) — no build step, imports resolve at compile time.
+Both `firebase-utils` and `utils` are consumed as raw TypeScript source (`main: ./index.ts`) — no build step, imports resolve at compile time. Sibling packages MUST be declared as `"workspace:*"` — a bare `"*"` can resolve to an unrelated npm package of the same name (this silently broke `firebase-utils` once). web-pwa's tsconfig pins `react`/`react-dom` types via `paths` because pnpm's hoist exposes `@types/react` v19 (budget-native's) to web-only libs.
 
 Data flow in web-pwa: on auth state change, `src/cache/expenses.ts` subscribes to Firestore with `onSnapshot`, parses docs, and writes them into the TanStack Query cache via `queryClient.setQueryData` (one query key per month; expense types are Firestore doc ids in the "types" collection). Components consume via `useQuery`. Query/mutation `networkMode: "always"` throughout for offline PWA use. Auth state is an enum (`AuthUser.Unknown/NotAuth/Auth`) in `src/types.ts`; `firebase-utils` forces a token refresh on auth state change and emits `false` when unauthorized.
 
