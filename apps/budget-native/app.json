@@ -1,15 +1,16 @@
 {
   "expo": {
-    "name": "budget-native",
-    "slug": "budget-native",
+    "name": "Budget Tracker",
+    "slug": "budget",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.magicmedia.budget"
     },
-    "scheme": "budget-native",
+    "scheme": "budget",
     "android": {
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
@@ -18,7 +19,7 @@
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "com.rumenneshev.budgetnative"
+      "package": "com.magicmedia.budget"
     },
     "web": {
       "favicon": "./assets/favicon.png"
