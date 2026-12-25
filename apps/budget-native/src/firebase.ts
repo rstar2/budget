@@ -1,9 +1,10 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { FirebaseApp, initializeApp } from "firebase/app";
+import { FirebaseApp, getApp, getApps, initializeApp } from "firebase/app";
 import {
     Auth,
     Unsubscribe,
     User,
+    getAuth,
     getReactNativePersistence,
     initializeAuth,
     onAuthStateChanged as fbOnAuthStateChanged,
@@ -24,9 +25,8 @@ import {
     collection as fbCollection,
     deleteDoc as fbDeleteDoc,
     doc as fbDoc,
-    initializeFirestore,
+    getFirestore,
     onSnapshot as fbOnSnapshot,
-    persistentLocalCache,
 } from "firebase/firestore";
 
 import { env } from "./env";
@@ -39,11 +39,23 @@ const firebaseConfig = {
     appId: env.firebase.appId,
 };
 
-export const app: FirebaseApp = initializeApp(firebaseConfig);
-export const auth: Auth = initializeAuth(app, {
-    persistence: getReactNativePersistence(AsyncStorage),
-});
-export const db: Firestore = initializeFirestore(app, { localCache: persistentLocalCache() });
+// guarded init: Firebase rejects double initialization, which Fast Refresh
+// would otherwise hit every time this module re-evaluates
+export const app: FirebaseApp = getApps().length ? getApp() : initializeApp(firebaseConfig);
+
+const initAuth = (): Auth => {
+    try {
+        return initializeAuth(app, {
+            persistence: getReactNativePersistence(AsyncStorage),
+        });
+    } catch {
+        return getAuth(app);
+    }
+};
+export const auth: Auth = initAuth();
+// memory cache: Firestore's persistentLocalCache needs IndexedDB, which is
+// unavailable on React Native (it falls back to memory with a warning anyway)
+export const db: Firestore = getFirestore(app);
 
 class Firebase {
     private readonly auth: Auth;

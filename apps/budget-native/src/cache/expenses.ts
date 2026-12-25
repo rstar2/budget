@@ -90,6 +90,26 @@ export function useExpenses(dateOrMonth: Date | string): Expense[] | undefined {
 }
 
 /**
+ * Query for the expenses for the given months.
+ * @param months the months whose expenses to get
+ */
+export function useExpensesPerMonths(months: string[]): Array<{
+    month: string;
+    expenses: Expense[] | undefined;
+}> {
+    const expensesPerMonth = [];
+
+    for (const month of months) {
+        // it is OK here as the usage of the useExpensesPerMonths() is assumed to be in
+        // components that are recreated if months change (same as on the web)
+        // eslint-disable-next-line react-hooks/rules-of-hooks
+        const expenses = useExpenses(month);
+        expensesPerMonth.push({ month, expenses });
+    }
+    return expensesPerMonth;
+}
+
+/**
  * Query for the all expenses types (food/car/Rumen/Kasia/...).
  */
 export function useExpenseTypes(): ExpenseType[] | undefined {

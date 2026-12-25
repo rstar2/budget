@@ -1,5 +1,8 @@
 import React from "react";
-import { SafeAreaView, ScrollView, StyleSheet, View, ViewProps } from "react-native";
+import { ScrollView, StyleSheet, View, ViewProps } from "react-native";
+// RN's built-in SafeAreaView is deprecated (and inset-blind on Android);
+// react-native-safe-area-context is the supported replacement.
+import { SafeAreaView } from "react-native-safe-area-context";
 
 import { colors, spacing } from "../theme";
 

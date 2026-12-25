@@ -16,3 +16,10 @@ export type ExpenseNew = {
 export type Expense = ExpenseNew & {
     id: string;
 };
+
+export enum HomeDrawerMode {
+    "list_month" = "list_month",
+    "chart_month" = "chart_month",
+    "chart_months" = "chart_months",
+    "settings" = "settings",
+}
