@@ -1,4 +1,4 @@
-import { useCallback } from "react";
+import { useCallback, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { useSetState } from "react-use";
 import { z } from "zod";
@@ -16,8 +16,9 @@ import {
 } from "@chakra-ui/react";
 import { ViewIcon, ViewOffIcon } from "@chakra-ui/icons";
 
-import { useAuthLoginWithEmailAndPassword } from "../cache/auth";
+import { useAuthLoginWithEmailAndPassword, useAuthUser } from "../cache/auth";
 import { useNavigate } from "@tanstack/react-router";
+import { AuthUser } from "../types";
 import { safeParse } from "../utils";
 
 const emailSchema = z.string().email({ message: "error.email.invalid" });
@@ -43,6 +44,14 @@ export default function Login() {
     const { t } = useTranslation();
 
     const login = useAuthLoginWithEmailAndPassword();
+    const authUser = useAuthUser();
+
+    // The auth state flips to "Auth" only after the forced token refresh in
+    // "firebase-utils" completes, which is later than the login promise resolves -
+    // navigate reactively instead of right after the login mutation
+    useEffect(() => {
+        if (authUser === AuthUser.Auth) navigate({ to: "/home" });
+    }, [authUser, navigate]);
 
     const [localState, setLocalState] = useSetState({
         email: "",
@@ -75,7 +84,6 @@ export default function Login() {
 
     const handleLogin = async () => {
         await login(localState);
-        navigate({ to: "/home" });
     };
 
     return (
