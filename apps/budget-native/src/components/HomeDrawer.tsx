@@ -1,10 +1,8 @@
 import React from "react";
-import { Pressable, StyleSheet, View } from "react-native";
-import { Feather } from "@expo/vector-icons";
+import { StyleSheet, View } from "react-native";
 
 import { HomeDrawerMode } from "../types";
-import { colors, fontSize, spacing } from "../theme";
-import Screen from "../ui/Screen";
+import { fontSize, spacing } from "../theme";
 import Text from "../ui/Text";
 import ViewListMonth from "./ViewListMonth";
 import ViewChartMonth from "./ViewChartMonth";
@@ -41,37 +39,25 @@ export default function HomeDrawer({ mode, onClose }: HomeDrawerProps) {
     }
 
     return (
-        <Screen>
+        <View style={styles.container}>
             <View style={styles.header}>
                 <Text style={styles.title}>{HomeDrawerStrings[mode]}</Text>
-                <Pressable
-                    accessibilityLabel="Close"
-                    hitSlop={8}
-                    onPress={onClose}
-                    style={styles.close}
-                >
-                    <Feather name="x" size={28} color={colors.text} />
-                </Pressable>
             </View>
             <View style={styles.body}>{view}</View>
-        </Screen>
+        </View>
     );
 }
 
 const styles = StyleSheet.create({
+    container: {
+        flex: 1,
+    },
     header: {
-        flexDirection: "row",
-        alignItems: "center",
-        justifyContent: "space-between",
-        paddingHorizontal: spacing.sm,
         marginBottom: spacing.sm,
     },
     title: {
         fontSize: fontSize.xl,
         fontWeight: "700",
-    },
-    close: {
-        padding: spacing.xs,
     },
     body: {
         flex: 1,

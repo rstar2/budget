@@ -4,6 +4,7 @@ import { Pressable, StyleSheet, View } from "react-native";
 // SafeAreaProvider + the bottom SafeAreaView keep content clear of the
 // status bar, the notch and the Android gesture-navigation pill
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { Feather } from "@expo/vector-icons";
 
 import { useAuthUser } from "./cache/auth";
@@ -14,6 +15,7 @@ import HomeDrawer from "./components/HomeDrawer";
 import HomeFooter from "./components/HomeFooter";
 import LoginScreen from "./screens/LoginScreen";
 import { colors, fontSize, getExpensesThemeColor, spacing } from "./theme";
+import BottomSheet from "./ui/BottomSheet";
 import Screen from "./ui/Screen";
 import Spinner from "./ui/Spinner";
 import Text from "./ui/Text";
@@ -71,16 +73,21 @@ function HomeShell() {
                     <Spinner style={styles.homeSpinner} />
                 )}
             </Screen>
-            
+
             <SafeAreaView style={styles.footerContainer} edges={["bottom"]}>
                 <HomeFooter onOpen={setDrawerMode} />
             </SafeAreaView>
 
-            {drawerMode && (
-                <View style={styles.drawer}>
+            <BottomSheet
+                visible={drawerMode !== undefined}
+                onClose={() => setDrawerMode(undefined)}
+                snapPoints={[0.5, 0.9]}
+                initialSnapIndex={0}
+            >
+                {drawerMode && (
                     <HomeDrawer mode={drawerMode} onClose={() => setDrawerMode(undefined)} />
-                </View>
-            )}
+                )}
+            </BottomSheet>
 
             <AddExpense visible={addOpen} onClose={() => setAddOpen(false)} />
         </View>
@@ -114,11 +121,13 @@ function AppRootInner() {
 
 export default function AppRoot() {
     return (
-        <CacheProvider>
-            <SafeAreaProvider>
-                <AppRootInner />
-            </SafeAreaProvider>
-        </CacheProvider>
+        <GestureHandlerRootView style={styles.root}>
+            <CacheProvider>
+                <SafeAreaProvider>
+                    <AppRootInner />
+                </SafeAreaProvider>
+            </CacheProvider>
+        </GestureHandlerRootView>
     );
 }
 
@@ -149,13 +158,8 @@ const styles = StyleSheet.create({
     footerContainer: {
         backgroundColor: colors.background,
     },
-    drawer: {
-        position: "absolute",
-        top: 0,
-        left: 0,
-        right: 0,
-        bottom: 0,
-        backgroundColor: colors.background,
+    root: {
+        flex: 1,
     },
     splashSpinner: {
         marginTop: spacing.xl,
