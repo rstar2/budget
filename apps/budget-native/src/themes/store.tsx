@@ -1,9 +1,8 @@
 import React, { createContext, useContext, useEffect, useMemo, useState } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
-import { THEME_VARIANT, ThemeVariant } from "../themeFlags";
 import { themeVariants, themes } from "./index";
-import { Theme } from "./types";
+import { Theme, THEME_VARIANT, ThemeVariant } from "./types";
 
 const STORAGE_KEY = "theme.variant";
 

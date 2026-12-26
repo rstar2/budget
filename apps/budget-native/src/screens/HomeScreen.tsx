@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from "react";
-import { Pressable, StyleSheet, View } from "react-native";
+import { Platform, Pressable, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Feather } from "@expo/vector-icons";
 
@@ -165,7 +165,7 @@ export default function HomeScreen() {
                         )}
                     </View>
                 ) : (
-                    <Spinner style={styles.homeSpinner} />
+                    <Spinner style={styles.homeSpinner} size={Platform.OS === 'ios' ? "large" : 150}/>
                 )}
             </Screen>
 

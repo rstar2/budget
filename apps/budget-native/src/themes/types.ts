@@ -66,3 +66,12 @@ export interface Theme {
     /** Overrides for the per-expense-type palette; falls back to colors.gray. */
     typeColors?: Record<string, string>;
 }
+
+
+/**
+ * Default theme variant, used when the user has not picked one in
+ * Settings (the choice there is persisted via AsyncStorage).
+ */
+export type ThemeVariant = "classic" | "midnight" | "material" | "light" | "aurora";
+
+export const THEME_VARIANT: ThemeVariant = "midnight";
