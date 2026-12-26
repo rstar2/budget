@@ -1,7 +1,8 @@
-import React from "react";
+import React, { useMemo } from "react";
 import { StyleSheet, TextInput, TextInputProps, View } from "react-native";
 
-import { colors, fontSize, spacing } from "../theme";
+import { useTheme } from "../themes/store";
+import { Theme } from "../themes/types";
 import Text from "./Text";
 
 type InputProps = TextInputProps & {
@@ -10,13 +11,15 @@ type InputProps = TextInputProps & {
 };
 
 export default function Input({ label, trailing, style, ...props }: InputProps) {
+    const { theme } = useTheme();
+    const styles = useMemo(() => makeStyles(theme), [theme]);
     return (
         <View style={styles.container}>
             <Text style={styles.label}>{label}</Text>
             <View style={styles.field}>
                 <TextInput
                     style={[styles.input, style]}
-                    placeholderTextColor={colors.textMuted}
+                    placeholderTextColor={theme.colors.textMuted}
                     {...props}
                 />
                 {trailing}
@@ -25,27 +28,28 @@ export default function Input({ label, trailing, style, ...props }: InputProps) 
     );
 }
 
-const styles = StyleSheet.create({
-    container: {
-        marginBottom: spacing.md,
-    },
-    label: {
-        marginBottom: spacing.xs,
-        fontSize: fontSize.sm,
-        color: colors.textMuted,
-    },
-    field: {
-        flexDirection: "row",
-        alignItems: "center",
-        borderWidth: StyleSheet.hairlineWidth,
-        borderColor: colors.border,
-        borderRadius: 6,
-    },
-    input: {
-        flex: 1,
-        paddingHorizontal: spacing.md,
-        paddingVertical: spacing.sm,
-        fontSize: fontSize.md,
-        color: colors.text,
-    },
-});
+const makeStyles = (theme: Theme) =>
+    StyleSheet.create({
+        container: {
+            marginBottom: theme.spacing.md,
+        },
+        label: {
+            marginBottom: theme.spacing.xs,
+            fontSize: theme.fontSize.sm,
+            color: theme.colors.textMuted,
+        },
+        field: {
+            flexDirection: "row",
+            alignItems: "center",
+            borderWidth: StyleSheet.hairlineWidth,
+            borderColor: theme.colors.border,
+            borderRadius: theme.radius.md,
+        },
+        input: {
+            flex: 1,
+            paddingHorizontal: theme.spacing.md,
+            paddingVertical: theme.spacing.sm,
+            fontSize: theme.fontSize.md,
+            color: theme.colors.text,
+        },
+    });

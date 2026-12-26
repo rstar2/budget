@@ -190,6 +190,9 @@ importers:
 
   apps/budget-native:
     dependencies:
+      '@elik56a/react-native-pickers':
+        specifier: ^1.1.1
+        version: 1.1.1(react-native@0.88.2(@babel/core@7.29.21(supports-color@8.1.1))(@react-native-community/cli@10.2.7(@babel/core@7.29.21(supports-color@8.1.1))(supports-color@8.1.1))(@react-native/metro-config@0.89.1(@babel/core@7.29.21(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.4)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)
       '@expo/vector-icons':
         specifier: ^15.1.1
         version: 15.1.1(expo-font@58.0.12(expo@58.1.5(777e8d11eac91048a74844b4829b0508))(react-native@0.88.2(@babel/core@7.29.21(supports-color@8.1.1))(@react-native-community/cli@10.2.7(@babel/core@7.29.21(supports-color@8.1.1))(supports-color@8.1.1))(@react-native/metro-config@0.89.1(@babel/core@7.29.21(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.4)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0))(react-native@0.88.2(@babel/core@7.29.21(supports-color@8.1.1))(@react-native-community/cli@10.2.7(@babel/core@7.29.21(supports-color@8.1.1))(supports-color@8.1.1))(@react-native/metro-config@0.89.1(@babel/core@7.29.21(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.4)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)
@@ -1186,6 +1189,12 @@ packages:
     resolution: {integrity: sha512-Ox2kYyxy7NoXdKWdHeDEjZxClwzO4SKM8plAaVwmAJPxHMqA0rLOoAsa+hBDwRLpctf+ZRnAd/ykguuJidnaTA==}
     peerDependencies:
       solid-js: ^1.8
+
+  '@elik56a/react-native-pickers@1.1.1':
+    resolution: {integrity: sha512-F2nvb11kKIkM76sDJlIWuS6TwRmGi+DemvcwQxY9q1HvPNXO3kw4D25Kp+FqwNwaty8WeMGHe65E6nIw3+v5UA==}
+    peerDependencies:
+      react: '>=18'
+      react-native: '>=0.72'
 
   '@emotion/babel-plugin@11.13.5':
     resolution: {integrity: sha512-pxHCpT2ex+0q+HH91/zsdHkw/lXd468DIN2zvfvLtPKLLMo6gQj7oLObq8PhkrxOZb/gGCq03S3Z7PDhS8pduQ==}
@@ -8378,6 +8387,11 @@ snapshots:
     dependencies:
       '@floating-ui/dom': 1.8.1
       solid-js: 1.9.21
+
+  '@elik56a/react-native-pickers@1.1.1(react-native@0.88.2(@babel/core@7.29.21(supports-color@8.1.1))(@react-native-community/cli@10.2.7(@babel/core@7.29.21(supports-color@8.1.1))(supports-color@8.1.1))(@react-native/metro-config@0.89.1(@babel/core@7.29.21(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.4)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)':
+    dependencies:
+      react: 19.3.0
+      react-native: 0.88.2(@babel/core@7.29.21(supports-color@8.1.1))(@react-native-community/cli@10.2.7(@babel/core@7.29.21(supports-color@8.1.1))(supports-color@8.1.1))(@react-native/metro-config@0.89.1(@babel/core@7.29.21(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.4)(react@19.3.0)(supports-color@8.1.1)
 
   '@emotion/babel-plugin@11.13.5(supports-color@8.1.1)':
     dependencies:

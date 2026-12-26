@@ -27,10 +27,17 @@ export function useAuthUser(): AuthUser {
  * Could use directly the firebase.signIn(), but thus all is wrapped in one place,
  * and can reuse the mutations API to shown notifications and etc...
  */
-export function useAuthLoginWithEmailAndPassword(): Pick<UseMutationResult<void, Error, {
-    email: string;
-    password: string;
-}>, "mutate"| "isPending" | "error"> {
+export function useAuthLoginWithEmailAndPassword(): Pick<
+    UseMutationResult<
+        void,
+        Error,
+        {
+            email: string;
+            password: string;
+        }
+    >,
+    "mutate" | "isPending" | "error"
+> {
     const mutation = useMutation({
         mutationFn: async (credential: { email: string; password: string }) =>
             firebase.signIn(credential.email, credential.password),

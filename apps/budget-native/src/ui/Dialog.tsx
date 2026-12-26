@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, View } from "react-native";
 import Animated, {
     Easing,
@@ -9,7 +9,8 @@ import Animated, {
 } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
 
-import { colors, spacing } from "../theme";
+import { useTheme } from "../themes/store";
+import { Theme } from "../themes/types";
 import { SpringIntensity, springConfigs } from "./animation";
 
 type DialogProps = {
@@ -27,6 +28,8 @@ export default function Dialog({
     maxWidth = 400,
     spring = "mild",
 }: DialogProps) {
+    const { theme } = useTheme();
+    const styles = useMemo(() => makeStyles(theme), [theme]);
     const [mounted, setMounted] = useState(visible);
     const scale = useSharedValue(0);
     const opacity = useSharedValue(0);
@@ -95,33 +98,34 @@ export default function Dialog({
     );
 }
 
-const styles = StyleSheet.create({
-    container: {
-        flex: 1,
-        alignItems: "center",
-        justifyContent: "center",
-        padding: spacing.lg,
-    },
-    backdrop: {
-        position: "absolute",
-        top: 0,
-        left: 0,
-        right: 0,
-        bottom: 0,
-        backgroundColor: "rgba(0,0,0,0.6)",
-    },
-    overlay: {
-        flex: 1,
-        alignSelf: "stretch",
-        alignItems: "center",
-        justifyContent: "center",
-    },
-    card: {
-        width: "100%",
-        backgroundColor: colors.background,
-        borderRadius: 8,
-        borderWidth: StyleSheet.hairlineWidth,
-        borderColor: colors.border,
-        padding: spacing.lg,
-    },
-});
+const makeStyles = (theme: Theme) =>
+    StyleSheet.create({
+        container: {
+            flex: 1,
+            alignItems: "center",
+            justifyContent: "center",
+            padding: theme.spacing.lg,
+        },
+        backdrop: {
+            position: "absolute",
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            backgroundColor: "rgba(0,0,0,0.6)",
+        },
+        overlay: {
+            flex: 1,
+            alignSelf: "stretch",
+            alignItems: "center",
+            justifyContent: "center",
+        },
+        card: {
+            width: "100%",
+            backgroundColor: theme.colors.surface,
+            borderRadius: theme.radius.lg,
+            borderWidth: StyleSheet.hairlineWidth,
+            borderColor: theme.colors.border,
+            padding: theme.spacing.lg,
+        },
+    });

@@ -7,10 +7,11 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { useAuthUser } from "./cache/auth";
 import { CacheProvider } from "./cache/queryClient";
+import { ThemeProvider, useTheme } from "./themes/store";
+import { Theme } from "./themes/types";
+import { AuthUser } from "./types";
 import HomeScreen from "./screens/HomeScreen";
 import LoginScreen from "./screens/LoginScreen";
-import { colors, spacing } from "./theme";
-import { AuthUser } from "./types";
 import Screen from "./ui/Screen";
 import Spinner from "./ui/Spinner";
 import Text from "./ui/Text";
@@ -20,6 +21,9 @@ export const AppRootStrings = {
 };
 
 function AppRootInner() {
+    const { theme } = useTheme();
+    const styles = makeStyles(theme);
+
     const authUser = useAuthUser();
 
     switch (authUser) {
@@ -39,27 +43,39 @@ function AppRootInner() {
 
 export default function AppRoot() {
     return (
+        <ThemeProvider>
+            <AppRootThemed />
+        </ThemeProvider>
+    );
+}
+
+function AppRootThemed() {
+    const { theme } = useTheme();
+    const styles = makeStyles(theme);
+
+    return (
         <GestureHandlerRootView style={styles.root}>
             <CacheProvider>
                 <SafeAreaProvider>
                     <AppRootInner />
-                    <StatusBar style="dark" hidden/>
+                    <StatusBar style="dark" hidden />
                 </SafeAreaProvider>
             </CacheProvider>
         </GestureHandlerRootView>
     );
 }
 
-const styles = StyleSheet.create({
-    root: {
-        flex: 1,
-    },
-    splashSpinner: {
-        marginTop: spacing.xl,
-    },
-    splashText: {
-        textAlign: "center",
-        marginTop: spacing.md,
-        color: colors.textMuted,
-    },
-});
+const makeStyles = (theme: Theme) =>
+    StyleSheet.create({
+        root: {
+            flex: 1,
+        },
+        splashSpinner: {
+            marginTop: theme.spacing.xl,
+        },
+        splashText: {
+            textAlign: "center",
+            marginTop: theme.spacing.md,
+            color: theme.colors.textMuted,
+        },
+    });
