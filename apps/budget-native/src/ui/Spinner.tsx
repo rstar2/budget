@@ -1,4 +1,3 @@
-import React from "react";
 import { ActivityIndicator, ActivityIndicatorProps, StyleSheet } from "react-native";
 
 import { colors } from "../theme";

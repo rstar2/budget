@@ -1,0 +1,116 @@
+import React, { useMemo, useState } from "react";
+import { Pressable, StyleSheet, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { Feather } from "@expo/vector-icons";
+
+import { useExpenses, useExpenseTypes } from "../cache/expenses";
+import { AddExpense } from "../components/AddExpense";
+import HomeDrawer from "../components/HomeDrawer";
+import HomeFooter from "../components/HomeFooter";
+import { colors, fontSize, getExpensesThemeColor, spacing } from "../theme";
+import BottomSheet from "../ui/BottomSheet";
+import Screen from "../ui/Screen";
+import Spinner from "../ui/Spinner";
+import Text from "../ui/Text";
+import { HomeDrawerMode } from "../types";
+
+export const strings = {
+    addExpense: "Add expense",
+};
+
+export default function HomeScreen() {
+    const [drawerMode, setDrawerMode] = useState<HomeDrawerMode>();
+    const [addOpen, setAddOpen] = useState(false);
+
+    const types = useExpenseTypes();
+    const expenses = useExpenses(new Date());
+
+    // like the web home: total of the current month's expenses
+    const monthExpenses = useMemo(() => {
+        if (!expenses) return -1;
+        return expenses.reduce((res, expense) => res + expense.amount, 0);
+    }, [expenses]);
+
+    return (
+        <View style={styles.home}>
+            <Screen>
+                {/*
+                 * like the web home: a big "+" (opens the add expense card)
+                 * and the month total at the bottom, colored by amount
+                 */}
+                {types && expenses ? (
+                    <View style={styles.homeContent}>
+                        <Pressable
+                            accessibilityLabel={strings.addExpense}
+                            hitSlop={12}
+                            onPress={() => setAddOpen(true)}
+                            style={styles.addButton}
+                        >
+                            <Feather name="plus" size={170} color={colors.text} />
+                        </Pressable>
+                        <View style={styles.totalContainer}>
+                            {monthExpenses >= 0 && (
+                                <Text
+                                    style={[
+                                        styles.total,
+                                        { color: getExpensesThemeColor(monthExpenses) },
+                                    ]}
+                                >
+                                    {monthExpenses.toFixed(2)}
+                                </Text>
+                            )}
+                        </View>
+                    </View>
+                ) : (
+                    <Spinner style={styles.homeSpinner} />
+                )}
+            </Screen>
+
+            <SafeAreaView style={styles.footerContainer} edges={["bottom"]}>
+                <HomeFooter onOpen={setDrawerMode} />
+            </SafeAreaView>
+
+            <BottomSheet
+                visible={drawerMode !== undefined}
+                onClose={() => setDrawerMode(undefined)}
+                snapPoints={[0.5, 0.9]}
+                initialSnapIndex={0}
+            >
+                {drawerMode && (
+                    <HomeDrawer mode={drawerMode} onClose={() => setDrawerMode(undefined)} />
+                )}
+            </BottomSheet>
+
+            <AddExpense visible={addOpen} onClose={() => setAddOpen(false)} />
+        </View>
+    );
+}
+
+const styles = StyleSheet.create({
+    home: {
+        flex: 1,
+        backgroundColor: colors.background,
+    },
+    homeContent: {
+        flex: 1,
+        justifyContent: "space-around",
+        alignItems: "center",
+    },
+    addButton: {
+        marginTop: spacing.lg,
+        padding: spacing.md,
+    },
+    totalContainer: {
+        justifyContent: "flex-end",
+    },
+    total: {
+        fontSize: fontSize.xl,
+        fontWeight: "700",
+    },
+    homeSpinner: {
+        marginTop: spacing.xl,
+    },
+    footerContainer: {
+        backgroundColor: colors.background,
+    },
+});

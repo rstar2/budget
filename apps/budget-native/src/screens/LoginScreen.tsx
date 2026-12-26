@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { FirebaseError } from "firebase/app";
-import { KeyboardAvoidingView, Platform, StyleSheet, View } from "react-native";
+import { KeyboardAvoidingView, Platform, Pressable, StyleSheet, View } from "react-native";
+import { Feather } from "@expo/vector-icons";
 
 import { useAuthLoginWithEmailAndPassword } from "../cache/auth";
 import Button from "../ui/Button";
@@ -10,13 +11,15 @@ import Text from "../ui/Text";
 import { colors, fontSize, spacing } from "../theme";
 
 export const strings = {
-    title: "Budget Calendar",
+    title: "Budget Tracker",
     emailLabel: "Email",
     passwordLabel: "Password",
     loginAction: "Login",
     invalidUsername: "Invalid username",
     invalidPassword: "Invalid password",
     loginFailed: "Login failed",
+    showPassword: "Show password",
+    hidePassword: "Hide password",
 };
 
 function getLoginErrorMessage(error: unknown): string {
@@ -36,20 +39,7 @@ export default function LoginScreen() {
 
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
-    const [error, setError] = useState("");
-    const [pending, setPending] = useState(false);
-
-    const handleLogin = async () => {
-        setPending(true);
-        setError("");
-        try {
-            await login({ email, password });
-        } catch (err) {
-            setError(getLoginErrorMessage(err));
-        } finally {
-            setPending(false);
-        }
-    };
+    const [showPassword, setShowPassword] = useState(false);
 
     return (
         <KeyboardAvoidingView
@@ -70,14 +60,32 @@ export default function LoginScreen() {
                         label={strings.passwordLabel}
                         value={password}
                         onChangeText={setPassword}
-                        secureTextEntry
+                        secureTextEntry={!showPassword}
+                        trailing={
+                            <Pressable
+                                accessibilityLabel={
+                                    showPassword ? strings.hidePassword : strings.showPassword
+                                }
+                                hitSlop={8}
+                                onPress={() => setShowPassword((show) => !show)}
+                                style={styles.eye}
+                            >
+                                <Feather
+                                    name={showPassword ? "eye-off" : "eye"}
+                                    size={20}
+                                    color={colors.textMuted}
+                                />
+                            </Pressable>
+                        }
                     />
-                    {error ? <Text style={styles.error}>{error}</Text> : null}
+                    {login.error ? (
+                        <Text style={styles.error}>{getLoginErrorMessage(login.error)}</Text>
+                    ) : null}
                     <Button
                         title={strings.loginAction}
-                        loading={pending}
+                        loading={login.isPending}
                         disabled={!email || !password}
-                        onPress={handleLogin}
+                        onPress={() => login.mutate({ email, password })}
                     />
                 </View>
             </Screen>
@@ -103,5 +111,9 @@ const styles = StyleSheet.create({
     error: {
         color: colors.danger,
         marginBottom: spacing.md,
+    },
+    eye: {
+        paddingHorizontal: spacing.md,
+        paddingVertical: spacing.sm,
     },
 });

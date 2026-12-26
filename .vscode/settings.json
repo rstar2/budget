@@ -2,6 +2,12 @@
     "workbench.colorCustomizations": {
         "activityBar.background": "#193040",
         "titleBar.activeBackground": "#23435A",
-        "titleBar.activeForeground": "#FAFCFD"
+        "titleBar.activeForeground": "#FAFCFD",
+        "titleBar.inactiveBackground": "#193040",
+        "titleBar.inactiveForeground": "#FAFCFD",
+        "statusBar.debuggingBackground": "#193040",
+        "statusBar.debuggingForeground": "#FAFCFD",
+        "statusBar.noFolderBackground": "#193040",
+        "statusBar.noFolderForeground": "#FAFCFD"
     }
 }

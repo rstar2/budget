@@ -1,4 +1,4 @@
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation, UseMutationResult, useQuery } from "@tanstack/react-query";
 
 import firebase from "../firebase";
 import { AuthUser } from "../types";
@@ -11,7 +11,7 @@ firebase.onAuthStateChanged((user) => {
 /**
  * Query for the auth state.
  */
-export function useAuthUser(): AuthUser | undefined {
+export function useAuthUser(): AuthUser {
     const { data } = useQuery({
         queryKey: ["authUser"],
         queryFn: () => Promise.reject(new Error("Not used")),
@@ -27,10 +27,10 @@ export function useAuthUser(): AuthUser | undefined {
  * Could use directly the firebase.signIn(), but thus all is wrapped in one place,
  * and can reuse the mutations API to shown notifications and etc...
  */
-export function useAuthLoginWithEmailAndPassword(): (credential: {
+export function useAuthLoginWithEmailAndPassword(): Pick<UseMutationResult<void, Error, {
     email: string;
     password: string;
-}) => Promise<void> {
+}>, "mutate"| "isPending" | "error"> {
     const mutation = useMutation({
         mutationFn: async (credential: { email: string; password: string }) =>
             firebase.signIn(credential.email, credential.password),
@@ -40,7 +40,7 @@ export function useAuthLoginWithEmailAndPassword(): (credential: {
         },
     });
 
-    return mutation.mutateAsync;
+    return mutation;
 }
 
 /**
@@ -48,7 +48,7 @@ export function useAuthLoginWithEmailAndPassword(): (credential: {
  * Could use directly the firebase.signOut(), but thus all is wrapped in one place,
  * and can reuse the mutations API
  */
-export function useAuthLogout(): () => Promise<void> {
+export function useAuthLogout(): () => void {
     const mutation = useMutation({
         mutationFn: async () => firebase.signOut(),
         // meta is used for success/failed notification on mutation result
@@ -57,5 +57,5 @@ export function useAuthLogout(): () => Promise<void> {
         },
     });
 
-    return mutation.mutateAsync;
+    return mutation.mutate;
 }
