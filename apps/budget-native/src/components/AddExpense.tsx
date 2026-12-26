@@ -1,10 +1,11 @@
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import { StyleSheet } from "react-native";
-import { Picker } from "@react-native-picker/picker";
+import { Picker } from "../ui/Picker";
 
 import { useExpenseAdd, useExpenseTypes } from "../cache/expenses";
+import { useTheme } from "../themes/store";
+import { Theme } from "../themes/types";
 import { DefaultExpenseType } from "../types";
-import { colors, fontSize, spacing } from "../theme";
 import Button from "../ui/Button";
 import Dialog from "../ui/Dialog";
 import Input from "../ui/Input";
@@ -38,7 +39,26 @@ type AddExpenseProps = {
     onClose: () => void;
 };
 
+const makeStyles = (theme: Theme) =>
+    StyleSheet.create({
+        label: {
+            marginBottom: theme.spacing.xs,
+            fontSize: theme.fontSize.sm,
+            color: theme.colors.textMuted,
+        },
+        picker: {
+            marginBottom: theme.spacing.md,
+        },
+        error: {
+            color: theme.colors.danger,
+            marginBottom: theme.spacing.sm,
+        },
+    });
+
 export function AddExpense({ visible, onClose }: AddExpenseProps) {
+    const { theme } = useTheme();
+    const styles = useMemo(() => makeStyles(theme), [theme]);
+
     const types = useExpenseTypes() ?? [];
     const expenseAdd = useExpenseAdd();
 
@@ -87,7 +107,6 @@ export function AddExpense({ visible, onClose }: AddExpenseProps) {
                 selectedValue={type}
                 onValueChange={(value) => setType(value)}
                 style={styles.picker}
-                dropdownIconColor="gray"
             >
                 {types.map((expenseType) => (
                     <Picker.Item
@@ -106,19 +125,3 @@ export function AddExpense({ visible, onClose }: AddExpenseProps) {
         </Dialog>
     );
 }
-
-const styles = StyleSheet.create({
-    label: {
-        marginBottom: spacing.xs,
-        fontSize: fontSize.sm,
-        color: colors.textMuted,
-    },
-    picker: {
-        color: colors.text,
-        marginBottom: spacing.md,
-    },
-    error: {
-        color: colors.danger,
-        marginBottom: spacing.sm,
-    },
-});

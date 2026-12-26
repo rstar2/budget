@@ -1,14 +1,15 @@
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import { FirebaseError } from "firebase/app";
 import { KeyboardAvoidingView, Platform, Pressable, StyleSheet, View } from "react-native";
 import { Feather } from "@expo/vector-icons";
 
 import { useAuthLoginWithEmailAndPassword } from "../cache/auth";
+import { useTheme } from "../themes/store";
+import { Theme } from "../themes/types";
 import Button from "../ui/Button";
 import Input from "../ui/Input";
 import Screen from "../ui/Screen";
 import Text from "../ui/Text";
-import { colors, fontSize, spacing } from "../theme";
 
 export const strings = {
     title: "Budget Tracker",
@@ -35,6 +36,9 @@ function getLoginErrorMessage(error: unknown): string {
 }
 
 export default function LoginScreen() {
+    const { theme } = useTheme();
+    const styles = useMemo(() => makeStyles(theme), [theme]);
+
     const login = useAuthLoginWithEmailAndPassword();
 
     const [email, setEmail] = useState("");
@@ -73,7 +77,7 @@ export default function LoginScreen() {
                                 <Feather
                                     name={showPassword ? "eye-off" : "eye"}
                                     size={20}
-                                    color={colors.textMuted}
+                                    color={theme.colors.textMuted}
                                 />
                             </Pressable>
                         }
@@ -93,27 +97,28 @@ export default function LoginScreen() {
     );
 }
 
-const styles = StyleSheet.create({
-    flex: {
-        flex: 1,
-    },
-    container: {
-        flex: 1,
-        justifyContent: "center",
-    },
-    title: {
-        fontSize: fontSize.xl,
-        fontWeight: "700",
-        color: colors.primary,
-        textAlign: "center",
-        marginBottom: spacing.xl,
-    },
-    error: {
-        color: colors.danger,
-        marginBottom: spacing.md,
-    },
-    eye: {
-        paddingHorizontal: spacing.md,
-        paddingVertical: spacing.sm,
-    },
-});
+const makeStyles = (theme: Theme) =>
+    StyleSheet.create({
+        flex: {
+            flex: 1,
+        },
+        container: {
+            flex: 1,
+            justifyContent: "center",
+        },
+        title: {
+            fontSize: theme.fontSize.xl,
+            fontWeight: "700",
+            color: theme.colors.primary,
+            textAlign: "center",
+            marginBottom: theme.spacing.xl,
+        },
+        error: {
+            color: theme.colors.danger,
+            marginBottom: theme.spacing.md,
+        },
+        eye: {
+            paddingHorizontal: theme.spacing.md,
+            paddingVertical: theme.spacing.sm,
+        },
+    });

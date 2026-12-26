@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from "react";
-import { Pressable, StyleSheet, View, useWindowDimensions } from "react-native";
+import React, { useEffect, useMemo, useState } from "react";
+import { BackHandler, Pressable, StyleSheet, View, useWindowDimensions } from "react-native";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import Animated, {
     Easing,
@@ -11,7 +11,8 @@ import Animated, {
 } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
 
-import { colors, spacing } from "../theme";
+import { useTheme } from "../themes/store";
+import { Theme } from "../themes/types";
 import { SpringIntensity, springConfigs } from "./animation";
 
 type BottomSheetProps = {
@@ -37,6 +38,8 @@ export default function BottomSheet({
     spring = "mild",
 }: BottomSheetProps) {
     const { height: windowHeight } = useWindowDimensions();
+    const { theme } = useTheme();
+    const styles = useMemo(() => makeStyles(theme), [theme]);
     const [mounted, setMounted] = useState(visible);
 
     // the card keeps the tallest snap height; smaller snaps slide the card
@@ -89,6 +92,24 @@ export default function BottomSheet({
         } else if (mounted) {
             closeAnimated();
         }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [visible]);
+
+    // Android back button closes the sheet while it is open
+    useEffect(() => {
+        if (!visible) return;
+        const subscription = BackHandler.addEventListener("hardwareBackPress", () => {
+            const finish = (finished?: boolean) => {
+                if (finished) scheduleOnRN(finishClose);
+            };
+            if (spring === "no") {
+                translateY.value = withTiming(maxOffset, { duration: 220 }, finish);
+            } else {
+                translateY.value = withSpring(maxOffset, springConfigs[spring], finish);
+            }
+            return true;
+        });
+        return () => subscription.remove();
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [visible]);
 
@@ -148,34 +169,35 @@ export default function BottomSheet({
     );
 }
 
-const styles = StyleSheet.create({
-    backdrop: {
-        backgroundColor: "rgba(0, 0, 0, 0.5)",
-    },
-    card: {
-        position: "absolute",
-        bottom: 0,
-        left: 0,
-        right: 0,
-        backgroundColor: colors.background,
-        borderTopLeftRadius: 16,
-        borderTopRightRadius: 16,
-        borderTopWidth: StyleSheet.hairlineWidth,
-        borderTopColor: colors.border,
-    },
-    handleArea: {
-        height: 28,
-        alignItems: "center",
-        justifyContent: "center",
-    },
-    handleBar: {
-        width: 40,
-        height: 5,
-        borderRadius: 3,
-        backgroundColor: colors.border,
-    },
-    content: {
-        flex: 1,
-        padding: spacing.md,
-    },
-});
+const makeStyles = (theme: Theme) =>
+    StyleSheet.create({
+        backdrop: {
+            backgroundColor: "rgba(0, 0, 0, 0.5)",
+        },
+        card: {
+            position: "absolute",
+            bottom: 0,
+            left: 0,
+            right: 0,
+            backgroundColor: theme.colors.surface,
+            borderTopLeftRadius: 16,
+            borderTopRightRadius: 16,
+            borderTopWidth: StyleSheet.hairlineWidth,
+            borderTopColor: theme.colors.border,
+        },
+        handleArea: {
+            height: 28,
+            alignItems: "center",
+            justifyContent: "center",
+        },
+        handleBar: {
+            width: 40,
+            height: 5,
+            borderRadius: 3,
+            backgroundColor: theme.colors.border,
+        },
+        content: {
+            flex: 1,
+            padding: theme.spacing.md,
+        },
+    });

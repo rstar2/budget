@@ -3,7 +3,9 @@ import { LayoutChangeEvent, StyleSheet, View } from "react-native";
 import { PieChart } from "react-native-chart-kit/v2";
 
 import { useExpenses } from "../cache/expenses";
-import { getTypeColor } from "../theme";
+import { getChartTheme, getTypeColor } from "../themes/helpers";
+import { useTheme } from "../themes/store";
+import { Theme } from "../themes/types";
 import Spinner from "../ui/Spinner";
 import { ExpenseType } from "../types";
 
@@ -15,7 +17,20 @@ function capitalize(type: string): string {
     return type.charAt(0).toUpperCase() + type.slice(1);
 }
 
+const makeStyles = (theme: Theme) =>
+    StyleSheet.create({
+        container: {
+            flex: 1,
+        },
+        spinner: {
+            marginTop: 24,
+        },
+    });
+
 export default function ViewChartMonth() {
+    const { theme } = useTheme();
+    const styles = useMemo(() => makeStyles(theme), [theme]);
+
     const expenses = useExpenses(new Date());
 
     const [size, setSize] = useState<Size>();
@@ -36,8 +51,9 @@ export default function ViewChartMonth() {
     }, [expenses]);
 
     const rows = useMemo(
-        () => slices.map(({ type, amount }) => ({ type, amount, color: getTypeColor(type) })),
-        [slices],
+        () =>
+            slices.map(({ type, amount }) => ({ type, amount, color: getTypeColor(theme, type) })),
+        [slices, theme],
     );
 
     const total = slices.reduce((res, { amount }) => res + amount, 0);
@@ -56,23 +72,15 @@ export default function ViewChartMonth() {
                     legend={false}
                     arcLabels={{
                         minPercentage: 0.01,
+                        fontSize: 14,
                         formatLabel: ({ label, percentageLabel }) =>
                             `${capitalize(label)} - ${percentageLabel}`,
                     }}
                     width={size.width}
                     height={size.height}
-                    theme="dark"
+                    theme={getChartTheme(theme)}
                 />
             )}
         </View>
     );
 }
-
-const styles = StyleSheet.create({
-    container: {
-        flex: 1,
-    },
-    spinner: {
-        marginTop: 24,
-    },
-});

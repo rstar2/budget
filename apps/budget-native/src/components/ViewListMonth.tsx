@@ -1,10 +1,12 @@
 import React, { useMemo, useState } from "react";
 import { FlatList, StyleSheet, View } from "react-native";
-import { Picker } from "@react-native-picker/picker";
+import { Picker } from "../ui/Picker";
 import { compareAsc } from "date-fns";
 
 import { useExpenses, useExpenseTypes } from "../cache/expenses";
-import { getTypeColor } from "../theme";
+import { getTypeColor } from "../themes/helpers";
+import { useTheme } from "../themes/store";
+import { Theme } from "../themes/types";
 import Text from "../ui/Text";
 
 export const ViewListMonthStrings = {
@@ -15,7 +17,32 @@ function capitalize(type: string): string {
     return type.charAt(0).toUpperCase() + type.slice(1);
 }
 
+const makeStyles = (theme: Theme) =>
+    StyleSheet.create({
+        container: {
+            flex: 1,
+        },
+        filterRow: {
+            flexDirection: "row",
+            alignItems: "center",
+            marginBottom: 8,
+        },
+        picker: {
+            flex: 1,
+            maxWidth: 220,
+        },
+        total: {
+            marginLeft: 8,
+        },
+        row: {
+            paddingVertical: 2,
+        },
+    });
+
 export default function ViewListMonth() {
+    const { theme } = useTheme();
+    const styles = useMemo(() => makeStyles(theme), [theme]);
+
     const [filterType, setFilterType] = useState<string>();
 
     const types = useExpenseTypes() ?? [];
@@ -38,7 +65,6 @@ export default function ViewListMonth() {
                     selectedValue={filterType}
                     onValueChange={(value) => setFilterType(value || undefined)}
                     style={styles.picker}
-                    dropdownIconColor="gray"
                 >
                     <Picker.Item label={ViewListMonthStrings.all} value={undefined} />
                     {types.map((type) => (
@@ -51,7 +77,7 @@ export default function ViewListMonth() {
                 data={filteredExpenses}
                 keyExtractor={({ id }) => id}
                 renderItem={({ item }) => (
-                    <Text style={[styles.row, { color: getTypeColor(item.type) }]}>
+                    <Text style={[styles.row, { color: getTypeColor(theme, item.type) }]}>
                         {"\u2022 "}
                         {item.date.toDateString()} - {item.amount.toFixed(2)}
                     </Text>
@@ -60,25 +86,3 @@ export default function ViewListMonth() {
         </View>
     );
 }
-
-const styles = StyleSheet.create({
-    container: {
-        flex: 1,
-    },
-    filterRow: {
-        flexDirection: "row",
-        alignItems: "center",
-        marginBottom: 8,
-    },
-    picker: {
-        flex: 1,
-        maxWidth: 220,
-        color: "#F7FAFC",
-    },
-    total: {
-        marginLeft: 8,
-    },
-    row: {
-        paddingVertical: 2,
-    },
-});
