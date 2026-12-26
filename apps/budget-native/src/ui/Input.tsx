@@ -41,7 +41,7 @@ const makeStyles = (theme: Theme) =>
         field: {
             flexDirection: "row",
             alignItems: "center",
-            borderWidth: StyleSheet.hairlineWidth,
+            borderWidth: 3,
             borderColor: theme.colors.border,
             borderRadius: theme.radius.md,
         },

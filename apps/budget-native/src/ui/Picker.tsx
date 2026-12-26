@@ -9,6 +9,14 @@ import { Theme } from "../themes/types";
 
 const makeStyles = (theme: Theme) =>
     StyleSheet.create({
+        trigger: {
+            borderWidth: 3,
+            borderColor: theme.colors.border,
+            // Library material design forces minHeight 56; drop it so height
+            // matches Input (border + paddingVertical around same-size text).
+            minHeight: 0,
+            paddingVertical: theme.spacing.sm,
+        },
         picker: {
             backgroundColor: theme.colors.surface,
         },
@@ -101,6 +109,7 @@ function ThemedPicker<T = string>({
             value={(selectedValue ?? "") as T}
             searchable={false}
             presentation="modal"
+            styles={styles}
             style={style as StyleProp<ViewStyle>}
             theme={toLibraryTheme(theme, variant !== "light")}
             onChange={(value) => onValueChange?.(value, 0)}

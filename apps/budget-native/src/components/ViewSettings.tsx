@@ -2,6 +2,7 @@ import React from "react";
 import { StyleSheet, View } from "react-native";
 import { Picker } from "../ui/Picker";
 
+import appJson from "../../app.json";
 import { useAuthLogout } from "../cache/auth";
 import { themeVariants, themeVariantLabels } from "../themes";
 import { useTheme } from "../themes/store";
@@ -12,6 +13,7 @@ import Text from "../ui/Text";
 export const ViewSettingsStrings = {
     themeLabel: "Theme",
     logoutAction: "Logout",
+    versionLabel: "Version",
 };
 
 const makeStyles = (theme: Theme) =>
@@ -27,6 +29,10 @@ const makeStyles = (theme: Theme) =>
         picker: {},
         logout: {
             alignSelf: "flex-start",
+        },
+        version: {
+            fontSize: theme.fontSize.sm,
+            color: theme.colors.textMuted,
         },
     });
 
@@ -50,6 +56,9 @@ export default function ViewSettings() {
                 onPress={() => logout()}
                 style={styles.logout}
             />
+            <Text style={styles.version}>
+                {ViewSettingsStrings.versionLabel} {appJson.expo.version}
+            </Text>
         </View>
     );
 }

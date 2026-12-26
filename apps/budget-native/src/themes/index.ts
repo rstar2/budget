@@ -1,10 +1,9 @@
-import { ThemeVariant } from "../themeFlags";
 import { aurora } from "./aurora";
 import { classic } from "./classic";
 import { light } from "./light";
 import { material } from "./material";
 import { midnight } from "./midnight";
-import { Theme } from "./types";
+import { Theme, ThemeVariant } from "./types";
 
 export const themes: Record<ThemeVariant, Theme> = {
     classic,
