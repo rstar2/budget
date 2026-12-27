@@ -1,0 +1,12 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(pnpm exec *)",
+      "Bash(curl *)",
+      "Bash(git *)",
+      "Bash(npx *)",
+      "Skill(update-config)"
+    ]
+  },
+  "enableAllProjectMcpServers": true
+}
