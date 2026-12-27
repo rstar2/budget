@@ -48,7 +48,7 @@ Hand-edits inside `android/` (e.g. the dark `Theme.AppCompat.NoActionBar` fix in
 pnpm build:apk
 ```
 
-Runs `./gradlew clean assembleRelease` inside `android/` — a full clean release build (~6 min cold). Output:
+Runs `./gradlew assembleRelease` inside `android/` — a full clean release build (~6 min cold). Output:
 
 ```
 android/app/build/outputs/apk/release/app-release.apk
@@ -59,6 +59,20 @@ Notes:
 - No device needed; JS bundle is baked into the APK; installable standalone (`adb install -r <apk>`).
 - Signed with the **debug keystore** (Expo default) — fine for sideloading/testing, **not acceptable for Play Store** (see below).
 - If `android/` does not exist (fresh clone), run `pnpm expo prebuild` first.
+- Don't add `clean`: on a fresh prebuild it wipes `react-native-worklets`' generated prefab headers before CMake can regenerate them → "Imported target react-native-worklets::worklets includes non-existent path" and a 3-second failure. Plain `assembleRelease` regenerates everything needed.
+
+## Installing the APK on a real device (adb)
+
+```bash
+adb devices -l          # list connected devices
+adb install -r android/app/build/outputs/apk/release/app-release.apk
+```
+
+- When you first plug the device in via USB, it shows up as `unauthorized`. On the phone, tap **Allow** on the "Allow USB debugging?" prompt (enable Developer options → USB debugging first). If no prompt appears, run `adb kill-server && adb start-server` and replug.
+- `-r` reinstalls over an existing version keeping data; add `-d` to allow version downgrade if the installed build has a higher `versionCode`.
+- Multiple devices: pick one with `-s <serial>` (first column from `adb devices -l`), e.g. `adb -s ABC123XYZ install -r <apk>`. Without it, adb errors with "more than one device". `-e` targets the only emulator, `-t` the only USB device.
+- Wireless (USB-free, same Wi-Fi): pair once with `adb pair <phone-ip>:<port>` (code shown under Developer options → Wireless debugging), then `adb connect <phone-ip>:<port>` and install as above.
+- The release APK is standalone (JS bundled) — no Metro needed after install.
 
 ## EAS build (local) — `build:apk:eas`
 

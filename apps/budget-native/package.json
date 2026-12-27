@@ -35,7 +35,7 @@
     "start": "expo start",
     "android": "expo run:android",
     "ios": "expo run:ios",
-    "build:apk": "cd android && ./gradlew clean assembleRelease",
+    "build:apk": "rm -rf android && expo prebuild --platform android && cd android && ./gradlew assembleRelease",
     "build:apk:eas": "pnpm dlx eas-cli build --platform android --profile production-local --local --clear-cache"
   },
   "private": true
