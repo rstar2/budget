@@ -1,8 +1,9 @@
-import React from "react";
+import React, { useMemo } from "react";
 import { StyleSheet, View } from "react-native";
 
+import { useTheme } from "../themes/store";
+import { Theme } from "../themes/types";
 import { HomeDrawerMode } from "../types";
-import { fontSize, spacing } from "../theme";
 import Text from "../ui/Text";
 import ViewListMonth from "./ViewListMonth";
 import ViewChartMonth from "./ViewChartMonth";
@@ -22,6 +23,9 @@ type HomeDrawerProps = {
 };
 
 export default function HomeDrawer({ mode, onClose }: HomeDrawerProps) {
+    const { theme } = useTheme();
+    const styles = useMemo(() => makeStyles(theme), [theme]);
+
     let view: React.ReactNode;
     switch (mode) {
         case HomeDrawerMode.list_month:
@@ -48,18 +52,19 @@ export default function HomeDrawer({ mode, onClose }: HomeDrawerProps) {
     );
 }
 
-const styles = StyleSheet.create({
-    container: {
-        flex: 1,
-    },
-    header: {
-        marginBottom: spacing.sm,
-    },
-    title: {
-        fontSize: fontSize.xl,
-        fontWeight: "700",
-    },
-    body: {
-        flex: 1,
-    },
-});
+const makeStyles = (theme: Theme) =>
+    StyleSheet.create({
+        container: {
+            flex: 1,
+        },
+        header: {
+            marginBottom: theme.spacing.sm,
+        },
+        title: {
+            fontSize: theme.fontSize.xl,
+            fontWeight: "700",
+        },
+        body: {
+            flex: 1,
+        },
+    });

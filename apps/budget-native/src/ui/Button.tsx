@@ -1,6 +1,8 @@
+import { useMemo } from "react";
 import { ActivityIndicator, Pressable, PressableProps, StyleSheet, ViewStyle } from "react-native";
 
-import { colors, fontSize, spacing } from "../theme";
+import { useTheme } from "../themes/store";
+import { Theme } from "../themes/types";
 import Text from "./Text";
 
 type ButtonProps = PressableProps & {
@@ -10,6 +12,8 @@ type ButtonProps = PressableProps & {
 };
 
 export default function Button({ title, loading, disabled, style, ...props }: ButtonProps) {
+    const { theme } = useTheme();
+    const styles = useMemo(() => makeStyles(theme), [theme]);
     const isDisabled = disabled || loading;
     return (
         <Pressable
@@ -18,7 +22,7 @@ export default function Button({ title, loading, disabled, style, ...props }: Bu
             {...props}
         >
             {loading ? (
-                <ActivityIndicator color={colors.primaryText} />
+                <ActivityIndicator color={theme.colors.primaryText} />
             ) : (
                 <Text style={styles.title}>{title}</Text>
             )}
@@ -26,22 +30,23 @@ export default function Button({ title, loading, disabled, style, ...props }: Bu
     );
 }
 
-const styles = StyleSheet.create({
-    button: {
-        alignItems: "center",
-        justifyContent: "center",
-        backgroundColor: colors.primary,
-        borderRadius: 6,
-        paddingHorizontal: spacing.lg,
-        paddingVertical: spacing.md,
-        minHeight: 48,
-    },
-    disabled: {
-        opacity: 0.5,
-    },
-    title: {
-        color: colors.primaryText,
-        fontSize: fontSize.md,
-        fontWeight: "600",
-    },
-});
+const makeStyles = (theme: Theme) =>
+    StyleSheet.create({
+        button: {
+            alignItems: "center",
+            justifyContent: "center",
+            backgroundColor: theme.colors.primary,
+            borderRadius: theme.radius.md,
+            paddingHorizontal: theme.spacing.lg,
+            paddingVertical: theme.spacing.md,
+            minHeight: 48,
+        },
+        disabled: {
+            opacity: 0.5,
+        },
+        title: {
+            color: theme.colors.primaryText,
+            fontSize: theme.fontSize.md,
+            fontWeight: "600",
+        },
+    });

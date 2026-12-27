@@ -1,14 +1,19 @@
+import { useMemo } from "react";
 import { StyleSheet, Text as RNText, TextProps } from "react-native";
 
-import { colors, fontSize } from "../theme";
+import { useTheme } from "../themes/store";
+import { Theme } from "../themes/types";
 
 export default function Text({ style, ...props }: TextProps) {
+    const { theme } = useTheme();
+    const styles = useMemo(() => makeStyles(theme), [theme]);
     return <RNText style={[styles.text, style]} {...props} />;
 }
 
-const styles = StyleSheet.create({
-    text: {
-        color: colors.text,
-        fontSize: fontSize.md,
-    },
-});
+const makeStyles = (theme: Theme) =>
+    StyleSheet.create({
+        text: {
+            color: theme.colors.text,
+            fontSize: theme.fontSize.md,
+        },
+    });

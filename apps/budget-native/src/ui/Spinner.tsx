@@ -1,17 +1,8 @@
-import { ActivityIndicator, ActivityIndicatorProps, StyleSheet } from "react-native";
+import { ActivityIndicator, ActivityIndicatorProps } from "react-native";
 
-import { colors } from "../theme";
+import { useTheme } from "../themes/store";
 
 export default function Spinner({ style, color, ...props }: ActivityIndicatorProps) {
-    return (
-        <ActivityIndicator
-            style={[styles.spinner, style]}
-            color={color ?? colors.primary}
-            {...props}
-        />
-    );
+    const { theme } = useTheme();
+    return <ActivityIndicator style={style} color={color ?? theme.colors.primary} {...props} />;
 }
-
-const styles = StyleSheet.create({
-    spinner: {},
-});
