@@ -21,7 +21,7 @@
     "noFallthroughCasesInSwitch": true,
 
     /* Pin React's types to the local v18 copy: pnpm's shared hoist puts
-       @types/react v19 (from budget-native) in the resolution path of
+       @types/react v19 (from react-native) in the resolution path of
        hoisted packages, which makes lib types (recharts, router, chakra)
        bind React 19 types inside this React 18 app. */
     "baseUrl": ".",

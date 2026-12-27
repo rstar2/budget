@@ -19,7 +19,7 @@ Expo / React Native app (Expo SDK 58, RN 0.88, TypeScript). Sibling of `apps/web
 
 ## Developing locally
 
-From this directory (`apps/budget-native`):
+From this directory (`apps/react-native`):
 
 ```bash
 pnpm install          # first time
